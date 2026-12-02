@@ -14,6 +14,8 @@ public class EmployeeListPage extends PimBasePage {
     private static final By RESULT_ROWS = By.cssSelector(".oxd-table-body .oxd-table-card");
     private static final By ROW_CELLS = By.cssSelector(".oxd-table-cell");
     private static final By NO_RECORDS_LABEL = By.xpath("//span[normalize-space()='No Records Found']");
+    private static final By RECORD_COUNT_LABEL = By.xpath("//span[contains(normalize-space(),'Record') and contains(normalize-space(),'Found')]");
+    private static final By TABLE_LOADER = By.cssSelector(".oxd-table-loader");
     private static final By CONFIRM_DELETE_BUTTON = By.xpath("//div[@role='document']//button[normalize-space()='Yes, Delete']");
 
     private static final int ID_COLUMN = 1;
@@ -31,6 +33,7 @@ public class EmployeeListPage extends PimBasePage {
      */
     public List<EmployeeRow> searchByEmployeeId(String employeeId) {
         log.info("Searching Employee List by Id {}", employeeId);
+        waitForInitialTableLoad();
         type(EMPLOYEE_ID_INPUT, employeeId);
         click(SEARCH_BUTTON);
 
@@ -62,6 +65,16 @@ public class EmployeeListPage extends PimBasePage {
         click(CONFIRM_DELETE_BUTTON);
         waitForSuccessToast("Successfully Deleted");
         wait.until(ExpectedConditions.invisibilityOfElementLocated(rowWithId(employeeId)));
+    }
+
+    /**
+     * The page loads the full employee list when it opens. If Search is clicked before that
+     * request finishes, the late unfiltered response can overwrite the filtered one.
+     * The record count label appears once the load is done, and the spinner disappears.
+     */
+    private void waitForInitialTableLoad() {
+        waitForVisible(RECORD_COUNT_LABEL);
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(TABLE_LOADER));
     }
 
     private boolean allRowsHaveId(String employeeId) {
