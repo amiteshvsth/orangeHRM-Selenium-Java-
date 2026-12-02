@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# Test artifacts
+reports/
+logs/
+screenshots/
+test-output/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
