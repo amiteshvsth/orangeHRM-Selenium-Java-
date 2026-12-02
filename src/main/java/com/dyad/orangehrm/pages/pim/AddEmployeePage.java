@@ -31,6 +31,7 @@ public class AddEmployeePage extends PimBasePage {
         type(MIDDLE_NAME_INPUT, employee.middleName());
         type(LAST_NAME_INPUT, employee.lastName());
         click(SAVE_BUTTON);
+        waitForSuccessToast("Successfully Saved");
         wait.until(ExpectedConditions.urlContains(PERSONAL_DETAILS_URL_PART));
         return new PersonalDetailsPage(driver);
     }

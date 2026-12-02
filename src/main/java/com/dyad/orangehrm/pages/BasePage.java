@@ -72,6 +72,12 @@ public abstract class BasePage {
                 + "/ancestor::div[contains(@class,'oxd-input-group')]//input");
     }
 
+    /** Waits for the green toast OrangeHRM shows after a successful save, update or delete. */
+    protected void waitForSuccessToast(String message) {
+        waitForVisible(By.xpath("//div[contains(@class,'oxd-toast--success')]//p[normalize-space()='" + message + "']"));
+        log.info("Application confirmed: {}", message);
+    }
+
     /** OrangeHRM shows a spinner overlay while a form loads or saves; it blocks clicks until it is gone. */
     protected void waitForFormLoaderToDisappear() {
         wait.until(ExpectedConditions.invisibilityOfElementLocated(FORM_LOADER));

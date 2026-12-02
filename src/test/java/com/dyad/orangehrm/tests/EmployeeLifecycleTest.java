@@ -22,9 +22,10 @@ public class EmployeeLifecycleTest extends BaseTest {
 
     private static final String NUMERIC_ID_PATTERN = "\\d+";
 
-    @Test(description = "Create an employee with a generated Id and find them by search")
+    @Test(description = "Create, search, update and delete an employee, verifying the generated Id and post-delete search")
     public void employeeLifecycle() {
         Employee employee = EmployeeDataFactory.newEmployee();
+        Employee updatedEmployee = EmployeeDataFactory.updatedVersionOf(employee);
 
         log.info("Step 1: Login as Admin");
         EmployeeListPage employeeList = new LoginPage(driver())
@@ -44,17 +45,33 @@ public class EmployeeLifecycleTest extends BaseTest {
                 "Saved profile should keep the generated Employee Id");
 
         log.info("Step 3: Search employee by Id {}", employeeId);
-        List<EmployeeRow> matches = exactIdMatches(personalDetails.goToEmployeeList().searchByEmployeeId(employeeId), employeeId);
-        Assert.assertEquals(matches.size(), 1, "Exactly one employee should have Id " + employeeId);
-        assertRowMatches(matches.get(0), employee);
+        employeeList = personalDetails.goToEmployeeList();
+        assertSingleResult(employeeList.searchByEmployeeId(employeeId), employeeId, employee);
+
+        log.info("Step 4: Update employee details");
+        personalDetails = employeeList.openEmployee(employeeId).updateName(updatedEmployee);
+
+        log.info("Step 5: Verify update");
+        Assert.assertEquals(personalDetails.getEmployeeName(), updatedEmployee,
+                "Profile should show the updated names after saving");
+        employeeList = personalDetails.goToEmployeeList();
+        assertSingleResult(employeeList.searchByEmployeeId(employeeId), employeeId, updatedEmployee);
+
+        log.info("Step 6: Delete employee");
+        employeeList.deleteEmployee(employeeId);
+
+        log.info("Step 7: Search after deletion");
+        List<EmployeeRow> rowsAfterDelete = employeeList.searchByEmployeeId(employeeId);
+        Assert.assertTrue(rowsAfterDelete.isEmpty(),
+                "Search for deleted employee " + employeeId + " should return no rows, but returned " + rowsAfterDelete);
+        Assert.assertTrue(employeeList.isNoRecordsShown(),
+                "Employee List should show 'No Records Found' after the employee is deleted");
     }
 
-    /** The Id filter can also match longer Ids that contain the searched one, so keep exact matches only. */
-    private static List<EmployeeRow> exactIdMatches(List<EmployeeRow> rows, String employeeId) {
-        return rows.stream().filter(row -> row.id().equals(employeeId)).toList();
-    }
-
-    private static void assertRowMatches(EmployeeRow row, Employee expected) {
+    private static void assertSingleResult(List<EmployeeRow> rows, String employeeId, Employee expected) {
+        Assert.assertEquals(rows.size(), 1, "Search by Id " + employeeId + " should return exactly one employee");
+        EmployeeRow row = rows.get(0);
+        Assert.assertEquals(row.id(), employeeId, "Employee Id in search results");
         Assert.assertEquals(row.firstAndMiddleName(), expected.firstAndMiddleName(), "First and middle name in search results");
         Assert.assertEquals(row.lastName(), expected.lastName(), "Last name in search results");
     }
