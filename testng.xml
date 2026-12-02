@@ -5,4 +5,9 @@
             <class name="com.dyad.orangehrm.tests.LoginTest"/>
         </classes>
     </test>
+    <test name="Employee Lifecycle">
+        <classes>
+            <class name="com.dyad.orangehrm.tests.EmployeeLifecycleTest"/>
+        </classes>
+    </test>
 </suite>
